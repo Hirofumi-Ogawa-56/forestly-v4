@@ -32,96 +32,70 @@ npc_user = User.find_or_create_by!(email: "npc_staff@example.com") do |u|
   u.password = "password123"
 end
 
-# --- 3. プロフィールの作成 ---
-# 田中マネージャー
+# --- 3. プロフィールの作成 (全員集合) ---
+
+# --- Work (本業チーム) ---
 tanaka = npc_user.profiles.find_or_create_by!(profile_id: "tanaka_mgr") do |p|
-  p.name = "田中 | Manager"
-  p.label = "Work"
-  p.team = work_team
-  p.team_role = :admin
+  p.name = "田中 | Manager"; p.label = "Work"; p.team = work_team; p.team_role = :admin
 end
 [ room_all, room_chat ].each { |r| tanaka.room_memberships.find_or_create_by!(chat_room: r) }
 
-# 高橋さん
 takahashi = npc_user.profiles.find_or_create_by!(profile_id: "takahashi_dev") do |p|
-  p.name = "高橋 | Dev Leader"
-  p.label = "Work"
-  p.team = work_team
+  p.name = "高橋 | Dev Leader"; p.label = "Work"; p.team = work_team
 end
 [ room_all, room_dev ].each { |r| takahashi.room_memberships.find_or_create_by!(chat_room: r) }
 
-# 渡辺さん
 watanabe = npc_user.profiles.find_or_create_by!(profile_id: "watanabe_des") do |p|
-  p.name = "渡辺 | Designer"
-  p.label = "Work"
-  p.team = work_team
+  p.name = "渡辺 | Designer"; p.label = "Work"; p.team = work_team
 end
 [ room_all, room_dev, room_chat ].each { |r| watanabe.room_memberships.find_or_create_by!(chat_room: r) }
 
-# 小林先生
+# --- Private (キャンプ仲間) ---
+kenji = npc_user.profiles.find_or_create_by!(profile_id: "kenji_camp") do |p|
+  p.name = "ケンジ"; p.label = "Private"
+end
+if r_camp = ChatRoom.find_by(display_name: "週末キャンプ会")
+  kenji.room_memberships.find_or_create_by!(chat_room: r_camp)
+end
+
+yuka = npc_user.profiles.find_or_create_by!(profile_id: "yuka_cook") do |p|
+  p.name = "ユカ"; p.label = "Private"
+end
+
+takuya = npc_user.profiles.find_or_create_by!(profile_id: "takuya_gear") do |p|
+  p.name = "タクヤ"; p.label = "Private"
+end
+
+# --- School (料理教室) ---
 kobayashi = npc_user.profiles.find_or_create_by!(profile_id: "kobayashi_sensei") do |p|
-  p.name = "小林先生 | ABC Cooking"
-  p.label = "School"
-  p.team = school_team
-  p.team_role = :admin
+  p.name = "小林先生 | ABC Cooking"; p.label = "School"; p.team = school_team; p.team_role = :admin
 end
 if r_class = ChatRoom.find_by(display_name: "3月生クラス")
   kobayashi.room_memberships.find_or_create_by!(chat_room: r_class)
 end
 
-# --- 4. 初期コンテンツの作成 (修正版) ---
+sasaki = npc_user.profiles.find_or_create_by!(profile_id: "sasaki_cook") do |p|
+  p.name = "佐々木さん"; p.label = "School"; p.team = school_team
+end
+
+ito = npc_user.profiles.find_or_create_by!(profile_id: "ito_cook") do |p|
+  p.name = "伊藤さん"; p.label = "School"; p.team = school_team
+end
+
+# --- 4. 初期コンテンツの作成 ---
 puts "Creating initial contents..."
 
 begin
-  # A. タイムライン投稿 (SocialPost)
+  # 共通のウェルカムポスト
   post1 = SocialPost.create!(content: "Forestly V4へようこそ！UUID化が完了しました。")
   Activity.create!(
-    owner_profile: tanaka,
-    actable: post1,
-    title: "ウェルカムポスト", # タイトルあり
-    status: :active,
-    visibility_range: :is_public,
-    permission_type: :read_only,
-    allow_comment: true,
-    allow_reaction: true
+    owner_profile: tanaka, actable: post1, title: "ウェルカムポスト",
+    status: :active, visibility_range: :is_public
   )
   puts "Successfully created SocialPost Activity"
 
-  # B. チャットメッセージ (RoomMessage)
-  msg1 = RoomMessage.create!(content: "高橋さん、開発プロジェクトの進捗はどうですか？")
-  Activity.create!(
-    owner_profile: tanaka,
-    actable: msg1,
-    title: "チャットメッセージ", # 【重要】ここを追加しました
-    chat_room_id: room_all.id,
-    status: :active,
-    visibility_range: :is_chat_room,
-    permission_type: :read_only,
-    allow_comment: true,
-    allow_reaction: true
-  )
-  puts "Successfully created RoomMessage Activity"
-
-  # C. 共有ドキュメント (Note -> Work -> Activity)
-  note1 = Note.create!(content: "<h3>開発ガイドライン</h3><p>UUIDを主キーとして使用する際の注意点...</p>")
-  work1 = Work.create!(actable: note1)
-  Activity.create!(
-    owner_profile: takahashi,
-    actable: work1,
-    title: "エンジニア向けUUID運用マニュアル", # タイトルあり
-    status: :active,
-    visibility_range: :is_team,
-    team: work_team,
-    permission_type: :edit_only,
-    allow_comment: true,
-    allow_reaction: true
-  )
-  puts "Successfully created Note Activity"
-
 rescue ActiveRecord::RecordInvalid => e
-  puts "❌ バリデーションエラーが発生しました:"
-  puts "モデル: #{e.record.class}"
-  puts "エラー内容: #{e.record.errors.full_messages.join(', ')}"
+  puts "❌ バリデーションエラー: #{e.record.class} - #{e.record.errors.full_messages.join(', ')}"
   raise e
 end
 
