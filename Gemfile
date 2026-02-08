@@ -1,7 +1,7 @@
 # Gemfile
 source "https://rubygems.org"
 
-gem "rails", "~> 7.2.3"
+gem "rails", "~> 8.1.2"
 gem "sprockets-rails"
 gem "puma", ">= 5.0"
 gem "jsbundling-rails"
