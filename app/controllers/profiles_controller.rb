@@ -39,9 +39,17 @@ class ProfilesController < ApplicationController
 
   def create
     @profile = current_user.profiles.build(profile_params)
+
+    # プロフィールを保存
     if @profile.save
-      redirect_to profiles_path, notice: "プロフィールを作成しました"
+      # 1. セッションを作成したばかりの新しいプロフィールIDに書き換える（切り替え処理）
+      session[:current_profile_id] = @profile.id
+
+      # 2. ダッシュボードへリダイレクト
+      # どのプロフィールに切り替わったか、noticeで明示して安心感を与えます
+      redirect_to authenticated_root_path, notice: "新しいプロフィール「#{@profile.name}」を作成し、切り替えました。"
     else
+      # 保存失敗時は新規作成画面を再表示（エラーメッセージが表示されます）
       render :new, status: :unprocessable_entity
     end
   end
@@ -64,11 +72,15 @@ class ProfilesController < ApplicationController
       return
     end
 
+    # 削除する前にIDを記憶しておく、もしくは @profile.id をそのまま使う
+    deleted_id = @profile.id
     @profile.destroy
 
     # 削除したのが現在選択中のプロフィールなら、残った最初のプロフィールに切り替え
-    if session[:current_profile_id].to_i == @profile.id
-      session[:current_profile_id] = current_user.profiles.first.id
+    # 文字列（UUID）同士の比較になるので、これで正しく動作します
+    if session[:current_profile_id] == deleted_id
+      # 念のため &（ぼっち演算子）をつけておくと、万が一プロフィールが0件の時のエラーを防げます
+      session[:current_profile_id] = current_user.profiles.first&.id
     end
 
     redirect_to authenticated_root_path, notice: "プロフィールを削除しました。"

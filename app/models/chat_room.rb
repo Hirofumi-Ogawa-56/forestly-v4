@@ -4,6 +4,7 @@ class ChatRoom < ApplicationRecord
   has_many :profiles, through: :room_memberships
   has_many :activities, foreign_key: :chat_room_id
   has_one_attached :avatar
+  self.implicit_order_column = "created_at"
 
   enum :status, { active: 0, archived: 1 }
 

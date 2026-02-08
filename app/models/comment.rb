@@ -1,5 +1,6 @@
 # app/models/comment.rb
 class Comment < ApplicationRecord
+  self.implicit_order_column = "created_at"
   # Activityとのポリモーフィック関連
   has_one :activity, as: :actable, dependent: :destroy
 

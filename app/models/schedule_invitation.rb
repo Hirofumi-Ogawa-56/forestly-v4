@@ -1,5 +1,7 @@
 # app/models/schedule_invitation.rb
 class ScheduleInvitation < ApplicationRecord
+  self.implicit_order_column = "created_at"
+
   belongs_to :schedule
   belongs_to :profile
 

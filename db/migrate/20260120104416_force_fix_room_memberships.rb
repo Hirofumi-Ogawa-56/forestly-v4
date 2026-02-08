@@ -7,9 +7,9 @@ class ForceFixRoomMemberships < ActiveRecord::Migration[7.2]
     end
 
     # 新しい名前で確実に作成
-    create_table :room_memberships do |t|
-      t.references :profile, null: false, foreign_key: true
-      t.references :chat_room, null: false, foreign_key: true
+    create_table :room_memberships, id: :uuid do |t|
+      t.references :profile, null: false, foreign_key: true, type: :uuid
+      t.references :chat_room, null: false, foreign_key: true, type: :uuid
       t.integer :role
       t.timestamps
     end

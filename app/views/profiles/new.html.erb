@@ -29,12 +29,12 @@
     </div>
 
     <div>
-      <%= f.label :name, "表示名", class: "block text-sm font-medium text-gray-700" %>
-      <%= f.text_field :name, placeholder: "例: 山田 太郎", class: "mt-1 block w-full border-gray-300 rounded-md shadow-sm focus:ring-[#00a968] focus:border-[#00a968]" %>
+      <%= f.label :name, "表示名（他のユーザーに表示するプロフィール名）", class: "block text-sm font-medium text-gray-700" %>
+      <%= f.text_field :name, placeholder: "例: 山田太郎", class: "mt-1 block w-full border-gray-300 rounded-md shadow-sm focus:ring-[#00a968] focus:border-[#00a968]" %>
     </div>
 
     <div>
-      <%= f.label :label, "ラベル", class: "block text-sm font-medium text-gray-700" %>
+      <%= f.label :label, "管理名（自分のみに表示されるプロフィールの識別名）", class: "block text-sm font-medium text-gray-700" %>
       <%= f.text_field :label, placeholder: "例: 仕事用、プライベート", class: "mt-1 block w-full border-gray-300 rounded-md shadow-sm focus:ring-[#00a968] focus:border-[#00a968]" %>
     </div>
 

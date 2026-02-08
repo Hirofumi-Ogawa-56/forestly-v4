@@ -1,4 +1,7 @@
+# app.models/team.rb
 class Team < ApplicationRecord
+  self.implicit_order_column = "created_at"
+
   has_many :profiles
   has_many :team_membership_requests, dependent: :destroy
   has_one_attached :avatar

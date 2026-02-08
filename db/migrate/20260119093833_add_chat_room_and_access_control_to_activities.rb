@@ -2,7 +2,7 @@
 class AddChatRoomAndAccessControlToActivities < ActiveRecord::Migration[7.1]
   def change
     # references ではなく カラム単体で追加することで SQLite のエラーを回避します
-    add_column :activities, :chat_room_id, :integer
+    add_column :activities, :chat_room_id, :string
     add_index :activities, :chat_room_id
 
     # 編集権限フラグを追加
