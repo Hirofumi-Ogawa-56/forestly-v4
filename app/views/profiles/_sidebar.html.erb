@@ -5,7 +5,7 @@
   <%# プロフィール編集 %>
   <%# ※ @profile が存在することを想定していますが、安全のために current_user.profiles.first を維持しています %>
   <% target_profile = @profile || current_user.profiles.first %>
-  <%= link_to edit_profile_path(target_profile), 
+  <%= link_to edit_profile_path(current_profile), 
       class: "flex items-center px-3 py-2 text-sm font-medium rounded-md transition-colors #{controller_name == 'profiles' && action_name == 'edit' ? 'bg-emerald-100 text-emerald-900' : 'text-gray-700 hover:bg-gray-100'}" do %>
     <svg xmlns="http://www.w3.org/2000/svg" class="mr-3 h-5 w-5 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
       <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />

@@ -1,5 +1,7 @@
 # app/models/task.rb
 class Task < ApplicationRecord
+  self.implicit_order_column = "created_at"
+
   has_one :activity, as: :actable, dependent: :destroy
   accepts_nested_attributes_for :activity
 

@@ -1,3 +1,4 @@
+# db/migrate/xxxx_add_detail_fields_to_activities.rb
 class AddDetailFieldsToActivities < ActiveRecord::Migration[7.2]
   def change
     add_column :activities, :permission_type, :integer

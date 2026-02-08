@@ -1,4 +1,7 @@
+# app/models/team_membership_request.rb
 class TeamMembershipRequest < ApplicationRecord
+  self.implicit_order_column = "created_at"
+
   belongs_to :team
   belongs_to :profile
 

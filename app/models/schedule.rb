@@ -1,5 +1,7 @@
 # app/models/schedule.rb
 class Schedule < ApplicationRecord
+  self.implicit_order_column = "created_at"
+
   # Activityとのポリモーフィック関連
   has_one :activity, as: :actable, dependent: :destroy
   accepts_nested_attributes_for :activity

@@ -1,5 +1,7 @@
 # app/models/profile.rb
 class Profile < ApplicationRecord
+  self.implicit_order_column = "created_at"
+
   belongs_to :user
   belongs_to :team, optional: true # 所属しないプロフィールもあるため
   has_many :team_membership_requests, dependent: :destroy

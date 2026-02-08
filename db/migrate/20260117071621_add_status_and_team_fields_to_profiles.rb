@@ -1,3 +1,4 @@
+# db/migrate/xxxx_add_status_and_team_fields_to_profiles.rb
 class AddStatusAndTeamFieldsToProfiles < ActiveRecord::Migration[7.2]
   def change
     # status 0: active, 1: archived

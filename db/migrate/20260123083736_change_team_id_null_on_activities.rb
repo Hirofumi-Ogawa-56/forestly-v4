@@ -1,3 +1,4 @@
+# db/migrate/xxxx_change_team_id_null_on_activities.rb
 class ChangeTeamIdNullOnActivities < ActiveRecord::Migration[7.2]
   def up
     # team_id カラムの NOT NULL 制約を外す（nullを許可する）

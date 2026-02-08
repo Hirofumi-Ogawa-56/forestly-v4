@@ -2,25 +2,27 @@
 require "open-uri"
 
 # --- 画像アタッチ用のヘルパーメソッド ---
-def attach_avatar(profile, url)
+def attach_avatar(record, url)
   begin
     file = URI.open(url)
-    profile.avatar.attach(io: file, filename: "avatar_#{profile.profile_id}.png")
-    puts "Successfully attached avatar for #{profile.name}"
+    record.avatar.attach(io: file, filename: "avatar_#{SecureRandom.hex(4)}.png")
+    puts "Successfully attached avatar for #{record.class}: #{record.try(:name) || record.try(:display_name)}"
   rescue => e
-    puts "Failed to attach avatar for #{profile.name}: #{e.message}"
+    puts "Failed to attach avatar: #{e.message}"
   end
 end
 
+puts "=== Seeding Started (UUID Mode) ==="
 
 # --- 1. 土台（チームとルーム）の作成 ---
 work_team = Team.find_or_create_by!(display_name: "株式会社Forestly")
 school_team = Team.find_or_create_by!(display_name: "ABCクッキング")
 
+# チャットルームの作成
 room_all  = ChatRoom.find_or_create_by!(display_name: "全社連絡")
 room_dev  = ChatRoom.find_or_create_by!(display_name: "開発部")
-room_chat = ChatRoom.find_by(display_name: "雑談") || ChatRoom.create!(display_name: "雑談")
-# その他のルーム
+room_chat = ChatRoom.find_or_create_by!(display_name: "雑談")
+
 [ "週末キャンプ会", "焚き火好き集まれ", "3月生クラス", "レシピ共有" ].each do |name|
   ChatRoom.find_or_create_by!(display_name: name)
 end
@@ -30,17 +32,17 @@ npc_user = User.find_or_create_by!(email: "npc_staff@example.com") do |u|
   u.password = "password123"
 end
 
-# --- 3. 同僚プロフィールの作成とルーム所属 ---
-
-# A. 田中マネージャー（全体を統括）
+# --- 3. プロフィールの作成 ---
+# 田中マネージャー
 tanaka = npc_user.profiles.find_or_create_by!(profile_id: "tanaka_mgr") do |p|
   p.name = "田中 | Manager"
   p.label = "Work"
   p.team = work_team
+  p.team_role = :admin
 end
 [ room_all, room_chat ].each { |r| tanaka.room_memberships.find_or_create_by!(chat_room: r) }
 
-# B. 高橋さん（現場のリーダー）
+# 高橋さん
 takahashi = npc_user.profiles.find_or_create_by!(profile_id: "takahashi_dev") do |p|
   p.name = "高橋 | Dev Leader"
   p.label = "Work"
@@ -48,7 +50,7 @@ takahashi = npc_user.profiles.find_or_create_by!(profile_id: "takahashi_dev") do
 end
 [ room_all, room_dev ].each { |r| takahashi.room_memberships.find_or_create_by!(chat_room: r) }
 
-# C. 渡辺さん（明るいデザイナー）
+# 渡辺さん
 watanabe = npc_user.profiles.find_or_create_by!(profile_id: "watanabe_des") do |p|
   p.name = "渡辺 | Designer"
   p.label = "Work"
@@ -56,51 +58,71 @@ watanabe = npc_user.profiles.find_or_create_by!(profile_id: "watanabe_des") do |
 end
 [ room_all, room_dev, room_chat ].each { |r| watanabe.room_memberships.find_or_create_by!(chat_room: r) }
 
-# --- db/seeds.rb (プライベートNPC追加分) ---
-# ケンジ：キャンプ隊長
-kenji = npc_user.profiles.find_or_create_by!(profile_id: "kenji_camp") do |p|
-  p.name = "ケンジ | Camp Leader"
-  p.label = "Private"
-end
-
-# ユカ：料理担当
-yuka = npc_user.profiles.find_or_create_by!(profile_id: "yuka_cook") do |p|
-  p.name = "ユカ | Outdoor Chef"
-  p.label = "Private"
-end
-
-# タクヤ：ギア担当
-takuya = npc_user.profiles.find_or_create_by!(profile_id: "takuya_gear") do |p|
-  p.name = "タクヤ | Gear Enthusiast"
-  p.label = "Private"
-end
-
-# --- db/seeds.rb (料理教室NPC追加分) ---
-
-# 小林先生：メイン講師
+# 小林先生
 kobayashi = npc_user.profiles.find_or_create_by!(profile_id: "kobayashi_sensei") do |p|
   p.name = "小林先生 | ABC Cooking"
   p.label = "School"
   p.team = school_team
+  p.team_role = :admin
+end
+if r_class = ChatRoom.find_by(display_name: "3月生クラス")
+  kobayashi.room_memberships.find_or_create_by!(chat_room: r_class)
 end
 
-# 佐々木さん：クラスメート（しっかり者）
-sasaki = npc_user.profiles.find_or_create_by!(profile_id: "sasaki_cook") do |p|
-  p.name = "佐々木 | 3月生"
-  p.label = "School"
-  p.team = school_team
+# --- 4. 初期コンテンツの作成 (修正版) ---
+puts "Creating initial contents..."
+
+begin
+  # A. タイムライン投稿 (SocialPost)
+  post1 = SocialPost.create!(content: "Forestly V4へようこそ！UUID化が完了しました。")
+  Activity.create!(
+    owner_profile: tanaka,
+    actable: post1,
+    title: "ウェルカムポスト", # タイトルあり
+    status: :active,
+    visibility_range: :is_public,
+    permission_type: :read_only,
+    allow_comment: true,
+    allow_reaction: true
+  )
+  puts "Successfully created SocialPost Activity"
+
+  # B. チャットメッセージ (RoomMessage)
+  msg1 = RoomMessage.create!(content: "高橋さん、開発プロジェクトの進捗はどうですか？")
+  Activity.create!(
+    owner_profile: tanaka,
+    actable: msg1,
+    title: "チャットメッセージ", # 【重要】ここを追加しました
+    chat_room_id: room_all.id,
+    status: :active,
+    visibility_range: :is_chat_room,
+    permission_type: :read_only,
+    allow_comment: true,
+    allow_reaction: true
+  )
+  puts "Successfully created RoomMessage Activity"
+
+  # C. 共有ドキュメント (Note -> Work -> Activity)
+  note1 = Note.create!(content: "<h3>開発ガイドライン</h3><p>UUIDを主キーとして使用する際の注意点...</p>")
+  work1 = Work.create!(actable: note1)
+  Activity.create!(
+    owner_profile: takahashi,
+    actable: work1,
+    title: "エンジニア向けUUID運用マニュアル", # タイトルあり
+    status: :active,
+    visibility_range: :is_team,
+    team: work_team,
+    permission_type: :edit_only,
+    allow_comment: true,
+    allow_reaction: true
+  )
+  puts "Successfully created Note Activity"
+
+rescue ActiveRecord::RecordInvalid => e
+  puts "❌ バリデーションエラーが発生しました:"
+  puts "モデル: #{e.record.class}"
+  puts "エラー内容: #{e.record.errors.full_messages.join(', ')}"
+  raise e
 end
 
-# 伊藤さん：クラスメート（初心者）
-ito = npc_user.profiles.find_or_create_by!(profile_id: "ito_cook") do |p|
-  p.name = "伊藤 | 3月生"
-  p.label = "School"
-  p.team = school_team
-end
-
-# 料理教室系ルームに全員所属
-[ "3月生クラス", "レシピ共有" ].each do |name|
-  if r = ChatRoom.find_by(display_name: name)
-    [ kobayashi, sasaki, ito ].each { |npc| npc.room_memberships.find_or_create_by!(chat_room: r) }
-  end
-end
+puts "=== Seeding Completed Successfully! ==="
